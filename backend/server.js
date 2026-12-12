@@ -124,7 +124,7 @@ async function startServer() {
 
       resources.httpServer.once('error', onError);
       resources.httpServer.once('listening', onListening);
-      resources.httpServer.listen(port);
+      resources.httpServer.listen(port, '0.0.0.0');
     });
 
     runtime = resources;
