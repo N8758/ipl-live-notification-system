@@ -29,14 +29,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
     (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-        }
-
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
 // Separate admin API
@@ -48,7 +41,7 @@ const adminApi = axios.create({
     timeout: 15000
 });
 
-// Admin token — never uses the normal user token
+// Admin token
 adminApi.interceptors.request.use(
     (config) => {
         const adminToken = localStorage.getItem("adminToken");
@@ -62,24 +55,30 @@ adminApi.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Existing user APIs
+// Authentication APIs
 export const authAPI = {
     register: (data) => api.post("/auth/register", data),
     login: (data) => api.post("/auth/login", data)
 };
 
+// Team APIs
 export const teamAPI = {
     getAll: () => api.get("/teams"),
     getById: (id) => api.get(`/teams/${id}`)
 };
 
+// Subscription APIs
 export const subscriptionAPI = {
+    getMySubscriptions: () => api.get("/subscriptions"),
+
     subscribe: (teamId, data) =>
         api.post(`/subscriptions/${teamId}`, data),
+
     unsubscribe: (teamId) =>
         api.delete(`/subscriptions/${teamId}`)
 };
 
+// Notification APIs
 export const notificationAPI = {
     getAll: () => api.get("/notifications"),
     markAllRead: () => api.patch("/notifications/read-all"),
@@ -93,6 +92,7 @@ export const adminAPI = {
         adminApi.patch(`/admin/${teamId}`, data)
 };
 
+// Match APIs
 export const matchAPI = {
     getCurrent: () => api.get("/matches/current")
 };
